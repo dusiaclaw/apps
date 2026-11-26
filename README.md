@@ -12,6 +12,7 @@ A carousel launcher for my web apps hosted on GitHub Pages. Swipe between the ap
 - [Sick Log](https://dusiaclaw.github.io/SickLog/): sick-day diary
 - [Hexfarers](https://dusiaclaw.github.io/hexfarers/): hex-island trading game
 - [Tactical Baseball](https://dusiaclaw.github.io/tactical-baseball/): dice-and-cards baseball game
+- [Eighters Stats](https://dusiaclaw.github.io/eighters-stats/): Zürich Eighters season and player stats
 
 ## Adding an app
 
