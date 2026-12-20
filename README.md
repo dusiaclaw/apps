@@ -16,6 +16,7 @@ A carousel launcher for my web apps hosted on GitHub Pages. Swipe between the ap
 - [Calcetto Bello](https://dusiaclaw.github.io/Calcetto-Bello/): retro 5-a-side football for two phones
 - [Plant Watering](https://dusiaclaw.github.io/plant-watering/): watering checklist for the plant sitter
 - [Tea Ceremony](https://dusiaclaw.github.io/Tea-cerimony/): Gongfu tea steep timer
+- [Purrfect Parlor](https://dusiaclaw.github.io/purrfect-parlor/): cozy cat-café card game
 
 ## Adding an app
 
