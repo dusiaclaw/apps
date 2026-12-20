@@ -21,3 +21,7 @@ A carousel launcher for my web apps hosted on GitHub Pages. Swipe between the ap
 ## Adding an app
 
 Everything is in `index.html`. Add an entry to the `APPS` list with the repo name, description, a 540×1110 screenshot and an icon (embedded as data URLs). Screenshots use sample data only.
+
+## Releasing a new carousel version
+
+Change the version in both `version.json` and the `VERSION` constant at the top of the script in `index.html`. **Settings → Check for updates** compares the two and offers an update when they differ.

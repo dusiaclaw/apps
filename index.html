@@ -45,7 +45,7 @@ a:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 header{align-items:center;gap:10px}
 header h1{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#help{flex:none;width:32px;height:32px;border-radius:16px;border:1px solid #ffffff33;background:#ffffff14;color:#f2f4f8;font:700 15px system-ui,sans-serif;cursor:pointer}
+#help,#gear{flex:none;width:32px;height:32px;border-radius:16px;border:1px solid #ffffff33;background:#ffffff14;color:#f2f4f8;font:700 15px system-ui,sans-serif;cursor:pointer}
 .ov{position:fixed;inset:0;z-index:10;background:radial-gradient(120% 70% at 50% 0%,#2a3550 0%,#12151c 70%);transition:opacity .45s,visibility .45s}
 .ov.hide{opacity:0;visibility:hidden;pointer-events:none}
 #splash{z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
@@ -76,6 +76,21 @@ header h1{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;t
 .badge.new{background:#ffc24d;color:#2a1a00}
 .badge.upd{background:#2fc4a8;color:#06231e}
 #selfUpd[hidden]{display:none}
+#gear{font-size:17px;line-height:1}
+#settings{overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 18px)}
+#settings .in{max-width:420px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+#settings h2{font-size:24px;letter-spacing:-.01em;margin-top:6px}
+#settings .card{background:#ffffff12;border:1px solid #ffffff1f;border-radius:16px;padding:16px}
+#settings .k{font-size:13px;color:#aeb6c6}
+#settings .v{font-size:28px;font-weight:800;margin:2px 0;font-variant-numeric:tabular-nums}
+#settings p{color:#d5dae4;font-size:15px;line-height:1.45;min-height:1.45em}
+#settings p.ok{color:#7fe0c8}#settings p.up{color:#ffc24d}
+#settings button.btn{width:100%;border:0;cursor:pointer;font:700 16px system-ui,sans-serif;padding:14px;border-radius:14px;background:#f2f4f8;color:#12151c}
+#settings button.btn.sec{background:#ffffff1c;color:#f2f4f8;font-weight:600}
+#settings button.btn[hidden]{display:none}
+#settings button.btn:disabled{opacity:.6}
+#settings button.btn:active{transform:scale(.97)}
+#settings .acts{margin-top:auto;padding-top:8px}
 #selfUpd{cursor:pointer;margin:0 4px 0 0}
 @media(prefers-reduced-motion:reduce){#splash *,.newtag{animation:none!important}}
 </style>
@@ -89,15 +104,24 @@ header h1{flex:1;min-width:0;font-size:18px;white-space:nowrap;overflow:hidden;t
 <p>The icon then appears among your apps and opens full screen, like a normal app.</p>
 <div class="acts"><button class="btn sec" id="instSelf" hidden>⬇ Install this carousel</button><button class="btn" id="goApps">See my apps →</button></div>
 </div></div>
+<div id="settings" class="ov hide" role="dialog" aria-modal="true" aria-labelledby="sT"><div class="in">
+<h2 id="sT">Settings</h2>
+<div class="card"><div class="k">Carousel version</div><div class="v" id="sVer"></div><div class="k" id="sDate"></div></div>
+<button class="btn" id="chk">Check for updates</button>
+<p id="chkMsg" role="status" aria-live="polite"></p>
+<button class="btn" id="doUpd" hidden>Update now</button>
+<div class="acts"><button class="btn sec" id="sClose">Done</button></div>
+</div></div>
 <div id="bg"></div>
 <div class="app">
-<header><h1>Dusiaclaw's App Carousel</h1><span id="selfUpd" class="badge upd" hidden>Update</span><span id="count"></span><button id="help" aria-label="How to install">?</button></header>
+<header><h1>Dusiaclaw's App Carousel</h1><span id="selfUpd" class="badge upd" hidden>Update</span><span id="count"></span><button id="gear" aria-label="Settings">⚙</button><button id="help" aria-label="How to install">?</button></header>
 <main id="track" aria-label="Apps"></main>
 <nav id="dots" aria-label="Choose app"></nav>
 </div>
 <script>
 /* To add an app: add an entry here with a screenshot (540×1110) and an icon as data: or file URLs. */
 const USER="dusiaclaw";
+const VERSION="1.4",VDATE="2026-12-20"; /* keep in step with version.json */
 const APPS=[
 {
 "name": "Receipt Archive",
@@ -225,13 +249,12 @@ async function checkUpdates(){
  /* the carousel checks itself: its own version.json next to index.html */
  try{const r=await fetch(`version.json?t=${Date.now()}`,{cache:'no-store'});
   if(r.ok){const v=String((await r.json()).version);
-   if(seen.carousel===undefined){seen.carousel=v;try{localStorage.setItem('myapps_versions',JSON.stringify(seen))}catch(e){}}
    selfLatest=v;
-   document.getElementById('selfUpd').hidden=seen.carousel===v;
+   document.getElementById('selfUpd').hidden=v===VERSION;
   }}catch(e){}
 }
 let selfLatest=null;
-function updateSelf(){if(selfLatest===null)return;seen.carousel=selfLatest;try{localStorage.setItem('myapps_versions',JSON.stringify(seen))}catch(e){}location.reload()}
+async function updateSelf(){try{await fetch('./',{cache:'reload'})}catch(e){}location.reload()}
 
 const track=document.getElementById('track'),dots=document.getElementById('dots'),bg=document.getElementById('bg'),count=document.getElementById('count');
 track.innerHTML=APPS.map((a,i)=>`<section class="slide" aria-label="${a.name}">
@@ -272,6 +295,23 @@ let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();
 instSelf.onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;instSelf.hidden=true};
 addEventListener('appinstalled',()=>{instSelf.hidden=true});
 const quick=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Settings: version and check for updates */
+const settings=document.getElementById('settings'),chk=document.getElementById('chk'),chkMsg=document.getElementById('chkMsg'),doUpd=document.getElementById('doUpd');
+document.getElementById('sVer').textContent=VERSION;
+document.getElementById('sDate').textContent='Released '+new Date(VDATE+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+function openSettings(){settings.classList.remove('hide');chk.focus()}
+function closeSettings(){settings.classList.add('hide');document.getElementById('gear').focus({preventScroll:true})}
+document.getElementById('gear').onclick=openSettings;document.getElementById('sClose').onclick=closeSettings;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!settings.classList.contains('hide'))closeSettings()});
+chk.onclick=async()=>{
+ chk.disabled=true;doUpd.hidden=true;chkMsg.className='';chkMsg.textContent='Checking…';
+ selfLatest=null;await checkUpdates();chk.disabled=false;
+ const n=APPS.filter(hasUpdate).length,apps=n?` ${n} app${n>1?'s have':' has'} an update: look for the Update badge.`:'';
+ if(selfLatest===null){chkMsg.textContent="Couldn't check for updates. Are you online?";return}
+ if(selfLatest!==VERSION){chkMsg.className='up';chkMsg.textContent=`Version ${selfLatest} is available.`+apps;doUpd.hidden=false;doUpd.textContent=`Update to ${selfLatest}`}
+ else{chkMsg.className='ok';chkMsg.textContent=`You have the latest version (${VERSION}).`+apps}
+};
+doUpd.onclick=updateSelf;
 setTimeout(()=>{if(!installed)openGuide();splash.classList.add('hide')},quick?600:1500);
 </script>
 </body>
